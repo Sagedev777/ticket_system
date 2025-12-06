@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title|default:'Create Ticket' }} - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="card">
+            <div class="card-header p-2 p-md-3">
+                <h4 class="h5 h-md-4 mb-0">
+                    <i class="fas fa-{{ ticket|yesno:'edit,plus' }} me-1 me-md-2"></i>
+                    <span class="d-none d-md-inline">{{ title|default:'Create New Ticket' }}</span>
+                    <span class="d-inline d-md-none">{{ ticket|yesno:'Edit Ticket,New Ticket' }}</span>
+                </h4>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <!-- Ticket Information -->
+                        <div class="col-12 col-lg-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body p-2 p-md-3">
+                                    <h5 class="h6 border-bottom pb-2 mb-3">
+                                        <i class="fas fa-ticket-alt google-blue me-1 me-md-2"></i>
+                                        <span class="d-none d-md-inline">Ticket Information</span>
+                                        <span class="d-inline d-md-none">Ticket Info</span>
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label for="{{ form.ticket_number.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.ticket_number.label }} *
+                                        </label>
+                                        {{ form.ticket_number }}
+                                        {% if form.ticket_number.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.ticket_number.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.name.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.name.label }} *
+                                        </label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.name.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.contact.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.contact.label }} *
+                                        </label>
+                                        {{ form.contact }}
+                                        {% if form.contact.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.contact.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.location.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.location.label }} *
+                                        </label>
+                                        {{ form.location }}
+                                        {% if form.location.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.location.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Event Information -->
+                        <div class="col-12 col-lg-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body p-2 p-md-3">
+                                    <h5 class="h6 border-bottom pb-2 mb-3">
+                                        <i class="fas fa-calendar-alt google-green me-1 me-md-2"></i>
+                                        <span class="d-none d-md-inline">Event Information</span>
+                                        <span class="d-inline d-md-none">Event Info</span>
+                                    </h5>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.event_name.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.event_name.label }} *
+                                        </label>
+                                        {{ form.event_name }}
+                                        {% if form.event_name.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.event_name.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ form.event_description.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.event_description.label }}
+                                        </label>
+                                        {{ form.event_description }}
+                                        {% if form.event_description.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.event_description.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Date Fields - Responsive Layout -->
+                                    <div class="row g-2">
+                                        <div class="col-12 col-sm-4">
+                                            <div class="mb-3">
+                                                <label for="{{ form.event_date.id_for_label }}" class="form-label small fw-semibold">
+                                                    {{ form.event_date.label }} *
+                                                </label>
+                                                {{ form.event_date }}
+                                                {% if form.event_date.errors %}
+                                                    <div class="text-danger small mt-1">
+                                                        {% for error in form.event_date.errors %}
+                                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                        {% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-4">
+                                            <div class="mb-3">
+                                                <label for="{{ form.event_month.id_for_label }}" class="form-label small fw-semibold">
+                                                    <span class="d-none d-sm-inline">{{ form.event_month.label }}</span>
+                                                    <span class="d-inline d-sm-none">Month</span> *
+                                                </label>
+                                                {{ form.event_month }}
+                                                {% if form.event_month.errors %}
+                                                    <div class="text-danger small mt-1">
+                                                        {% for error in form.event_month.errors %}
+                                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                        {% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-4">
+                                            <div class="mb-3">
+                                                <label for="{{ form.event_year.id_for_label }}" class="form-label small fw-semibold">
+                                                    <span class="d-none d-sm-inline">{{ form.event_year.label }}</span>
+                                                    <span class="d-inline d-sm-none">Year</span> *
+                                                </label>
+                                                {{ form.event_year }}
+                                                {% if form.event_year.errors %}
+                                                    <div class="text-danger small mt-1">
+                                                        {% for error in form.event_year.errors %}
+                                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                        {% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Fields -->
+                                    <h5 class="h6 border-bottom pb-2 mb-3 mt-3 mt-md-4">
+                                        <i class="fas fa-cog google-yellow me-1 me-md-2"></i>
+                                        <span class="d-none d-md-inline">Status Settings</span>
+                                        <span class="d-inline d-md-none">Status</span>
+                                    </h5>
+
+                                    <div class="form-check form-switch mb-3">
+                                        {{ form.is_checked }}
+                                        <label class="form-check-label small" for="{{ form.is_checked.id_for_label }}">
+                                            {{ form.is_checked.label }}
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        {{ form.is_active }}
+                                        <label class="form-check-label small" for="{{ form.is_active.id_for_label }}">
+                                            {{ form.is_active.label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                                <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline-secondary btn-sm order-2 order-sm-1">
+                                    <i class="fas fa-arrow-left me-1"></i> 
+                                    <span class="d-none d-sm-inline">Back to List</span>
+                                    <span class="d-inline d-sm-none">Back</span>
+                                </a>
+                                <div class="d-flex gap-2 order-1 order-sm-2">
+                                    {% if ticket %}
+                                        <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="btn btn-outline-info btn-sm">
+                                            <i class="fas fa-eye me-1"></i> 
+                                            <span class="d-none d-sm-inline">View</span>
+                                        </a>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1 flex-sm-grow-0">
+                                        <i class="fas fa-save me-1"></i> 
+                                        <span class="d-none d-sm-inline">{{ ticket|yesno:'Update,Create' }} Ticket</span>
+                                        <span class="d-inline d-sm-none">{{ ticket|yesno:'Update,Save' }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Mobile-first form enhancements */
+    .form-control, .form-select {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    @media (max-width: 576px) {
+        .form-control, .form-select {
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 0.75rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .card {
+            margin-bottom: 1rem;
+        }
+        
+        .bg-light {
+            background-color: #f8f9fa !important;
+        }
+    }
+    
+    /* Enhanced form styling */
+    .form-label {
+        margin-bottom: 0.4rem;
+    }
+    
+    .form-check-label {
+        font-size: 0.9rem;
+    }
+    
+    /* Better spacing for mobile */
+    .row.g-3 > [class*="col-"] {
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhance date input for mobile
+    const dateInput = document.querySelector('input[type="date"]');
+    if (dateInput && window.innerWidth < 768) {
+        dateInput.classList.add('form-control');
+    }
+    
+    // Auto-fill month and year from date input
+    const eventDateInput = document.querySelector('#id_event_date');
+    const eventMonthInput = document.querySelector('#id_event_month');
+    const eventYearInput = document.querySelector('#id_event_year');
+    
+    if (eventDateInput && eventMonthInput && eventYearInput) {
+        eventDateInput.addEventListener('change', function() {
+            if (this.value) {
+                const date = new Date(this.value);
+                eventMonthInput.value = date.getMonth() + 1; // Months are 0-indexed
+                eventYearInput.value = date.getFullYear();
+            }
+        });
+    }
+    
+    // Improve touch experience
+    if ('ontouchstart' in window) {
+        document.querySelectorAll('.form-control, .form-select').forEach(element => {
+            element.style.minHeight = '44px';
+        });
+    }
+});
+</script>
+{% endblock %}

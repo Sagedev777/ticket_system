@@ -1,0 +1,408 @@
+{% extends 'base.html' %}
+
+{% block title %}Tickets - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 mb-md-4 gap-2">
+            <h1 class="h4 h-md-3 mb-0">
+                <i class="fas fa-ticket-alt google-blue me-2"></i>
+                <span class="d-none d-sm-inline">Ticket Management</span>
+                <span class="d-inline d-sm-none">Tickets</span>
+            </h1>
+            <div class="d-flex flex-wrap gap-2 w-100 w-md-auto">
+                <a href="{% url 'tickets:import_tickets' %}" class="btn btn-success btn-sm flex-fill flex-md-grow-0">
+                    <i class="fas fa-file-import me-1"></i> 
+                    <span class="d-none d-md-inline">Import</span>
+                </a>
+                <a href="{% url 'tickets:ticket_create' %}" class="btn btn-primary btn-sm flex-fill flex-md-grow-0">
+                    <i class="fas fa-plus me-1"></i> 
+                    <span class="d-none d-md-inline">Create</span>
+                    <span class="d-inline d-md-none">New</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-2 g-md-3 mb-3 mb-md-4">
+            <div class="col-6 col-md-3">
+                <div class="card stats-card bg-google-blue text-white h-100">
+                    <div class="card-body p-2 p-md-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="h5 h-md-4 mb-0">{{ total_tickets }}</h4>
+                                <p class="small mb-0 opacity-90">Total</p>
+                            </div>
+                            <i class="fas fa-tickets fa-lg fa-2x opacity-50 d-none d-sm-block"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stats-card border-success h-100">
+                    <div class="card-body p-2 p-md-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="h5 h-md-4 text-success mb-0">{{ tickets.paginator.count|default:0 }}</h4>
+                                <p class="small mb-0 text-muted">Filtered</p>
+                            </div>
+                            <i class="fas fa-filter fa-lg fa-2x text-success opacity-50 d-none d-sm-block"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="card mb-3 mb-md-4">
+            <div class="card-body p-2 p-md-3">
+                <form method="get" class="row g-2 g-md-3">
+                    <div class="col-12 col-md-6">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Search tickets..." 
+                                   value="{{ query|default:'' }}">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Status</option>
+                            <option value="checked" {% if status_filter == 'checked' %}selected{% endif %}>Checked In</option>
+                            <option value="unchecked" {% if status_filter == 'unchecked' %}selected{% endif %}>Not Checked</option>
+                            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="fas fa-refresh me-1"></i> 
+                            <span class="d-none d-md-inline">Reset</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Export & Print Card -->
+        <div class="card mb-3 mb-md-4">
+            <div class="card-header bg-success text-white p-2 p-md-3">
+                <h5 class="h6 mb-0">
+                    <i class="fas fa-file-pdf me-1 me-md-2"></i>
+                    <span class="d-none d-md-inline">Export & Print</span>
+                    <span class="d-inline d-md-none">Export</span>
+                </h5>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <p class="small mb-2"><strong>Export Current List</strong></p>
+                        <p class="text-muted small mb-2">
+                            {% if query or status_filter %}
+                            <span class="text-info">Filtered: {{ tickets.paginator.count }} tickets</span>
+                            {% else %}
+                            <span class="text-info">All {{ total_tickets }} tickets</span>
+                            {% endif %}
+                        </p>
+                        <a href="{% url 'tickets:print_ticket_list' %}?{{ request.GET.urlencode }}" 
+                           class="btn btn-success btn-sm w-100 w-md-auto">
+                            <i class="fas fa-file-pdf me-1"></i> Export PDF
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <p class="small mb-2"><strong>Quick Actions</strong></p>
+                        <div class="d-flex flex-column flex-md-row gap-2">
+                            <a href="{% url 'tickets:print_ticket_list' %}" class="btn btn-outline-success btn-sm flex-fill">
+                                <i class="fas fa-print me-1"></i> All
+                            </a>
+                            <a href="{% url 'tickets:print_ticket_list' %}?status=unchecked" class="btn btn-outline-warning btn-sm flex-fill">
+                                <i class="fas fa-clock me-1"></i> Pending
+                            </a>
+                            <a href="{% url 'tickets:print_ticket_list' %}?status=checked" class="btn btn-outline-info btn-sm flex-fill">
+                                <i class="fas fa-check me-1"></i> Checked
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Check-in -->
+        <div class="card mb-3 mb-md-4">
+            <div class="card-header bg-warning p-2 p-md-3">
+                <h5 class="h6 mb-0">
+                    <i class="fas fa-bolt me-1 me-md-2"></i>
+                    <span class="d-none d-md-inline">Bulk Check-in</span>
+                    <span class="d-inline d-md-none">Check-in</span>
+                </h5>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <form method="post" action="{% url 'tickets:bulk_check_in' %}">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-12 col-md-8">
+                            <textarea name="ticket_numbers" class="form-control form-control-sm" rows="2" 
+                                      placeholder="Enter ticket numbers (comma or new line separated)..."></textarea>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <button type="submit" class="btn btn-success btn-sm w-100 h-100 py-2">
+                                <i class="fas fa-check-double me-1"></i> 
+                                <span class="d-none d-md-inline">Check In Multiple</span>
+                                <span class="d-inline d-md-none">Bulk Check-in</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bulk Print -->
+        <div class="card mb-3 mb-md-4">
+            <div class="card-header bg-info text-white p-2 p-md-3">
+                <h5 class="h6 mb-0">
+                    <i class="fas fa-print me-1 me-md-2"></i>
+                    <span class="d-none d-md-inline">Bulk Print</span>
+                    <span class="d-inline d-md-none">Print</span>
+                </h5>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <p class="small mb-2">Print multiple tickets at once.</p>
+                <button type="button" class="btn btn-info btn-sm" onclick="bulkPrint()">
+                    <i class="fas fa-print me-1"></i> 
+                    <span class="d-none d-md-inline">Print Selected Tickets</span>
+                    <span class="d-inline d-md-none">Print Selected</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tickets Table -->
+        <div class="card">
+            <div class="card-header p-2 p-md-3">
+                <h5 class="h6 mb-0">
+                    <i class="fas fa-list me-1 me-md-2"></i>
+                    Tickets List
+                    <small class="text-muted ms-2">({{ tickets.paginator.count|default:0 }} found)</small>
+                </h5>
+            </div>
+            
+            <div class="card-body p-0">
+                {% if tickets %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="d-none d-sm-table-cell">Ticket No.</th>
+                                    <th>Name</th>
+                                    <th class="d-none d-md-table-cell">Contact</th>
+                                    <th class="d-none d-lg-table-cell">Location</th>
+                                    <th class="d-none d-xl-table-cell">Event</th>
+                                    <th class="d-none d-lg-table-cell">Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in tickets %}
+                                    <tr class="{% if not ticket.is_active %}inactive{% endif %}">
+                                        <td class="d-none d-sm-table-cell">
+                                            <strong class="small">{{ ticket.ticket_number }}</strong>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong class="d-sm-none small">{{ ticket.ticket_number }}</strong>
+                                                <div class="small">{{ ticket.name|truncatewords:2 }}</div>
+                                            </div>
+                                        </td>
+                                        <td class="d-none d-md-table-cell">
+                                            <span class="small">{{ ticket.contact }}</span>
+                                        </td>
+                                        <td class="d-none d-lg-table-cell">
+                                            <span class="small">{{ ticket.location|truncatewords:1 }}</span>
+                                        </td>
+                                        <td class="d-none d-xl-table-cell">
+                                            <small class="text-muted">{{ ticket.event_name|truncatewords:2 }}</small>
+                                        </td>
+                                        <td class="d-none d-lg-table-cell">
+                                            <small>{{ ticket.event_date|date:"M d" }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-column gap-1">
+                                                {% if ticket.is_checked %}
+                                                    <span class="badge bg-success small">
+                                                        <i class="fas fa-check me-1"></i> 
+                                                        <span class="d-none d-sm-inline">Checked</span>
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-warning small">
+                                                        <i class="fas fa-clock me-1"></i> 
+                                                        <span class="d-none d-sm-inline">Pending</span>
+                                                    </span>
+                                                {% endif %}
+                                                {% if not ticket.is_active %}
+                                                    <span class="badge bg-danger small">
+                                                        <i class="fas fa-ban me-1"></i> 
+                                                        <span class="d-none d-sm-inline">Inactive</span>
+                                                    </span>
+                                                {% endif %}
+                                                <small class="d-lg-none text-muted">{{ ticket.event_date|date:"M d" }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group-responsive">
+                                                <a href="{% url 'tickets:ticket_detail' ticket.pk %}" 
+                                                   class="btn btn-outline-primary btn-xs" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'tickets:ticket_edit' ticket.pk %}" 
+                                                   class="btn btn-outline-secondary btn-xs" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'tickets:print_ticket' ticket.pk %}" 
+                                                   class="btn btn-outline-info btn-xs" title="Print">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                {% if ticket.is_checked %}
+                                                    <form method="post" action="{% url 'tickets:toggle_check_status' ticket.pk %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-outline-warning btn-xs" title="Check Out">
+                                                            <i class="fas fa-sign-out-alt"></i>
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <form method="post" action="{% url 'tickets:toggle_check_status' ticket.pk %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-outline-success btn-xs" title="Check In">
+                                                            <i class="fas fa-sign-in-alt"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if tickets.has_other_pages %}
+                        <div class="card-footer p-2 p-md-3">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination pagination-sm justify-content-center mb-0 flex-wrap">
+                                    {% if tickets.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" title="First">
+                                                <i class="fas fa-angle-double-left"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ tickets.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" title="Previous">
+                                                <i class="fas fa-angle-left"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+                                    <li class="page-item active">
+                                        <span class="page-link">
+                                            {{ tickets.number }} / {{ tickets.paginator.num_pages }}
+                                        </span>
+                                    </li>
+
+                                    {% if tickets.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ tickets.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" title="Next">
+                                                <i class="fas fa-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ tickets.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" title="Last">
+                                                <i class="fas fa-angle-double-right"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-4 py-md-5">
+                        <i class="fas fa-ticket-alt fa-2x fa-3x-md text-muted mb-2 mb-md-3"></i>
+                        <h5 class="h4-md">No tickets found</h5>
+                        <p class="text-muted small">
+                            {% if query or status_filter %}
+                                Try adjusting your search criteria
+                            {% else %}
+                                <a href="{% url 'tickets:ticket_create' %}" class="btn btn-primary btn-sm mt-2">Create your first ticket</a>
+                            {% endif %}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-xs {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        border-radius: 0.2rem;
+    }
+    
+    .btn-group-responsive {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.1rem;
+    }
+    
+    @media (max-width: 576px) {
+        .btn-group-responsive .btn {
+            min-width: 32px;
+        }
+        
+        .table td, .table th {
+            padding: 0.4rem 0.2rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 0.75rem;
+        }
+    }
+</style>
+
+<script>
+function bulkPrint() {
+    const selectedTickets = [];
+    // You can implement ticket selection logic here
+    // For now, this is a placeholder for bulk printing
+    alert('Bulk print feature coming soon!');
+}
+
+// Enhance mobile experience
+document.addEventListener('DOMContentLoaded', function() {
+    // Make table rows clickable on mobile for better UX
+    if (window.innerWidth < 768) {
+        const tableRows = document.querySelectorAll('tbody tr');
+        tableRows.forEach(row => {
+            row.style.cursor = 'pointer';
+            row.addEventListener('click', function(e) {
+                // Don't trigger if clicking on buttons
+                if (!e.target.closest('button') && !e.target.closest('a')) {
+                    const viewLink = this.querySelector('a[title="View"]');
+                    if (viewLink) {
+                        window.location.href = viewLink.href;
+                    }
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

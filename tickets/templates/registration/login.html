@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Google Money Platform UG</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .google-blue { color: #4285F4; }
+        .google-red { color: #EA4335; }
+        .google-yellow { color: #FBBC05; }
+        .google-green { color: #34A853; }
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+        }
+        .login-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card login-card">
+                        <div class="card-body p-5">
+                            <!-- Header -->
+                            <div class="text-center mb-4">
+                                <i class="fab fa-google fa-3x google-blue mb-3"></i>
+                                <h2 class="card-title">Google Money Platform UG</h2>
+                                <p class="text-muted">Ticket Management System</p>
+                            </div>
+
+                            <!-- Login Form -->
+                            <form method="post">
+                                {% csrf_token %}
+                                
+                                {% if form.errors %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        Invalid username or password. Please try again.
+                                    </div>
+                                {% endif %}
+
+                                {% if next %}
+                                    {% if user.is_authenticated %}
+                                        <div class="alert alert-warning">
+                                            Your account doesn't have access to this page. 
+                                            Please login with an account that has access.
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Please login to access this page.
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">
+                                        <i class="fas fa-user me-2 text-muted"></i>Username
+                                    </label>
+                                    <input type="text" 
+                                           name="username" 
+                                           class="form-control form-control-lg" 
+                                           id="username" 
+                                           placeholder="Enter your username"
+                                           required
+                                           autofocus>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock me-2 text-muted"></i>Password
+                                    </label>
+                                    <input type="password" 
+                                           name="password" 
+                                           class="form-control form-control-lg" 
+                                           id="password" 
+                                           placeholder="Enter your password"
+                                           required>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login to System
+                                </button>
+
+                                <div class="text-center">
+                                    <small class="text-muted">
+                                        Or use 
+                                        <a href="/admin/" class="text-decoration-none">
+                                            Admin Panel
+                                        </a>
+                                    </small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4">
+                        <small class="text-white">
+                            &copy; 2024 Google Money Platform Uganda. All rights reserved.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ ticket.ticket_number }} - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white p-2 p-md-3">
+                <h4 class="h5 h-md-4 mb-0">
+                    <i class="fas fa-exclamation-triangle me-1 me-md-2"></i>
+                    <span class="d-none d-sm-inline">Confirm Deletion</span>
+                    <span class="d-inline d-sm-none">Delete Ticket</span>
+                </h4>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <div class="text-center mb-3 mb-md-4">
+                    <i class="fas fa-trash-alt fa-3x fa-4x-md text-danger mb-2 mb-md-3"></i>
+                    <h3 class="h4 h-md-3">Delete Ticket?</h3>
+                    <p class="lead small d-none d-md-block">You are about to delete the following ticket:</p>
+                    <p class="small d-md-none">You are about to delete this ticket:</p>
+                </div>
+
+                <!-- Ticket Information -->
+                <div class="card bg-light mb-3 mb-md-4">
+                    <div class="card-body p-2 p-md-3">
+                        <h5 class="h6 card-title text-center text-md-start mb-2 mb-md-3">
+                            <i class="fas fa-ticket-alt me-1 me-md-2 text-primary"></i>
+                            {{ ticket.ticket_number }}
+                        </h5>
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="fas fa-user me-2 text-muted small"></i>
+                                    <div>
+                                        <strong class="small">Name:</strong>
+                                        <div class="small">{{ ticket.name|truncatewords:3 }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="fas fa-calendar me-2 text-muted small"></i>
+                                    <div>
+                                        <strong class="small">Event:</strong>
+                                        <div class="small">{{ ticket.event_name|truncatewords:2 }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-clock me-2 text-muted small"></i>
+                                    <div>
+                                        <strong class="small">Date:</strong>
+                                        <div class="small">{{ ticket.event_date }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Alert -->
+                <div class="alert alert-warning mt-3 mt-md-4 p-2 p-md-3">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-exclamation-circle me-2 mt-1 flex-shrink-0"></i>
+                        <div>
+                            <strong class="small">Warning:</strong>
+                            <p class="small mb-0">This action cannot be undone. All ticket data will be permanently deleted from the system.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex flex-column flex-md-row gap-2 justify-content-center mt-3 mt-md-4">
+                        <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="btn btn-secondary btn-sm order-2 order-md-1 flex-fill flex-md-grow-0">
+                            <i class="fas fa-arrow-left me-1"></i> 
+                            <span class="d-none d-sm-inline">Cancel</span>
+                            <span class="d-inline d-sm-none">Back</span>
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-sm order-1 order-md-2 flex-fill flex-md-grow-0">
+                            <i class="fas fa-trash me-1"></i> 
+                            <span class="d-none d-sm-inline">Confirm Delete</span>
+                            <span class="d-inline d-sm-none">Delete</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Additional Mobile Warning -->
+                <div class="alert alert-danger d-md-none mt-3 p-2 text-center">
+                    <small>
+                        <i class="fas fa-skull-crossbones me-1"></i>
+                        <strong>Irreversible Action</strong>
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats for Context (Desktop only) -->
+        <div class="card mt-3 d-none d-md-block">
+            <div class="card-body p-2 text-center">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Total tickets in system: {{ total_tickets|default:"N/A" }} | 
+                    This will reduce count by 1
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Mobile-first delete confirmation enhancements */
+    .card-body {
+        padding: 1rem;
+    }
+    
+    @media (max-width: 576px) {
+        .card-body {
+            padding: 0.75rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .alert {
+            margin-bottom: 1rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .fa-4x-md {
+            font-size: 3rem;
+        }
+        
+        .card-header {
+            padding: 0.75rem;
+        }
+    }
+    
+    /* Better visual hierarchy for mobile */
+    .bg-light {
+        background-color: #f8f9fa !important;
+        border-left: 4px solid #dc3545;
+    }
+    
+    /* Touch-friendly buttons */
+    .btn {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Improved icon alignment */
+    .d-flex.align-items-center {
+        min-height: 24px;
+    }
+    
+    /* Mobile-specific optimizations */
+    @media (max-width: 576px) {
+        .text-center .fa-3x {
+            font-size: 2.5rem;
+        }
+        
+        .card.bg-light .card-body {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhance mobile experience
+    if (window.innerWidth < 768) {
+        // Add vibration effect on delete button press (where supported)
+        const deleteButton = document.querySelector('.btn-danger');
+        if (deleteButton && navigator.vibrate) {
+            deleteButton.addEventListener('touchstart', function() {
+                navigator.vibrate(50);
+            });
+        }
+        
+        // Prevent accidental touches on mobile
+        let deleteConfirmed = false;
+        deleteButton.addEventListener('click', function(e) {
+            if (!deleteConfirmed) {
+                e.preventDefault();
+                if (confirm('Are you absolutely sure you want to delete this ticket? This cannot be undone.')) {
+                    deleteConfirmed = true;
+                    this.click();
+                }
+            }
+        });
+    }
+    
+    // Add confirmation for larger screens too
+    const deleteForm = document.querySelector('form');
+    deleteForm.addEventListener('submit', function(e) {
+        if (!confirm('Final confirmation: Delete ticket {{ ticket.ticket_number }}? This action cannot be reversed.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %}

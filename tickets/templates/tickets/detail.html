@@ -1,0 +1,575 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ ticket.ticket_number }} - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Ticket Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3">
+                <i class="fas fa-ticket-alt me-2"></i>
+                Ticket: {{ ticket.ticket_number }}
+            </h1>
+            <div class="btn-group">
+                <a href="{% url 'tickets:ticket_edit' ticket.pk %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-1"></i> Edit
+                </a>
+                <a href="{% url 'tickets:print_ticket' ticket.pk %}" class="btn btn-outline-info">
+                    <i class="fas fa-print me-1"></i> Print
+                </a>
+                <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list me-1"></i> All Tickets
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Badges -->
+        <div class="row mb-4">
+            <div class="col-12">
+                {% if ticket.is_checked %}
+                    <span class="badge bg-success fs-6 me-2">
+                        <i class="fas fa-check me-1"></i> Checked In
+                    </span>
+                {% else %}
+                    <span class="badge bg-warning fs-6 me-2">
+                        <i class="fas fa-clock me-1"></i> Not Checked
+                    </span>
+                {% endif %}
+                
+                {% if ticket.is_active %}
+                    <span class="badge bg-primary fs-6 me-2">
+                        <i class="fas fa-check-circle me-1"></i> Active
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger fs-6 me-2">
+                        <i class="fas fa-ban me-1"></i> Inactive
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Ticket Information -->
+            <div class="col-md-6">
+                <div class="card ticket-card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user me-2"></i>Attendee Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Ticket Number:</th>
+                                <td><strong>{{ ticket.ticket_number }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Full Name:</th>
+                                <td>{{ ticket.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Contact:</th>
+                                <td>{{ ticket.contact }}</td>
+                            </tr>
+                            <tr>
+                                <th>Location:</th>
+                                <td>{{ ticket.location }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Information -->
+            <div class="col-md-6">
+                <div class="card ticket-card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar me-2"></i>Event Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Event Name:</th>
+                                <td>{{ ticket.event_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Event Date:</th>
+                                <td>{{ ticket.event_date }}</td>
+                            </tr>
+                            <tr>
+                                <th>Month/Year:</th>
+                                <td>{{ ticket.event_month }}/{{ ticket.event_year }}</td>
+                            </tr>
+                            {% if ticket.event_description %}
+                            <tr>
+                                <th>Description:</th>
+                                <td>{{ ticket.event_description }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Created:</th>
+                                <td>{{ ticket.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated:</th>
+                                <td>{{ ticket.updated_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <!-- Check In/Out Toggle -->
+                        <form method="post" action="{% url 'tickets:toggle_check_status' ticket.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if ticket.is_checked %}
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-sign-out-alt me-1"></i> Check Out
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-sign-in-alt me-1"></i> Check In
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <!-- Active/Inactive Toggle -->
+                        <form method="post" action="{% url 'tickets:toggle_active_status' ticket.pk %}" class="d-inline ms-2">
+                            {% csrf_token %}
+                            {% if ticket.is_active %}
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="fas fa-ban me-1"></i> Deactivate
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-success">
+                                    <i class="fas fa-check me-1"></i> Activate
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    <!-- Delete Button -->
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fas fa-trash me-1"></i> Delete Ticket
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete ticket <strong>{{ ticket.ticket_number }}</strong>?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'tickets:ticket_delete' ticket.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete Ticket</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}{% extends 'base.html' %}
+
+{% block title %}{{ ticket.ticket_number }} - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <!-- Ticket Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 mb-md-4 gap-2">
+            <h1 class="h4 h-md-3 mb-0">
+                <i class="fas fa-ticket-alt me-1 me-md-2"></i>
+                <span class="d-none d-sm-inline">Ticket: {{ ticket.ticket_number }}</span>
+                <span class="d-inline d-sm-none">{{ ticket.ticket_number }}</span>
+            </h1>
+            <div class="d-flex flex-wrap gap-2 w-100 w-md-auto">
+                <a href="{% url 'tickets:ticket_edit' ticket.pk %}" class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0">
+                    <i class="fas fa-edit me-1"></i> 
+                    <span class="d-none d-sm-inline">Edit</span>
+                </a>
+                <a href="{% url 'tickets:print_ticket' ticket.pk %}" class="btn btn-outline-info btn-sm flex-fill flex-md-grow-0">
+                    <i class="fas fa-print me-1"></i> 
+                    <span class="d-none d-sm-inline">Print</span>
+                </a>
+                <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline-secondary btn-sm flex-fill flex-md-grow-0">
+                    <i class="fas fa-list me-1"></i> 
+                    <span class="d-none d-sm-inline">All Tickets</span>
+                    <span class="d-inline d-sm-none">All</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Badges -->
+        <div class="row mb-3 mb-md-4">
+            <div class="col-12">
+                <div class="d-flex flex-wrap gap-2">
+                    {% if ticket.is_checked %}
+                        <span class="badge bg-success fs-6 p-2">
+                            <i class="fas fa-check me-1"></i> 
+                            <span class="d-none d-sm-inline">Checked In</span>
+                            <span class="d-inline d-sm-none">Checked</span>
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning fs-6 p-2">
+                            <i class="fas fa-clock me-1"></i> 
+                            <span class="d-none d-sm-inline">Not Checked</span>
+                            <span class="d-inline d-sm-none">Pending</span>
+                        </span>
+                    {% endif %}
+                    
+                    {% if ticket.is_active %}
+                        <span class="badge bg-primary fs-6 p-2">
+                            <i class="fas fa-check-circle me-1"></i> 
+                            <span class="d-none d-sm-inline">Active</span>
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6 p-2">
+                            <i class="fas fa-ban me-1"></i> 
+                            <span class="d-none d-sm-inline">Inactive</span>
+                            <span class="d-inline d-sm-none">Inactive</span>
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Ticket Information -->
+            <div class="col-12 col-md-6">
+                <div class="card ticket-card h-100">
+                    <div class="card-header p-2 p-md-3">
+                        <h5 class="h6 mb-0">
+                            <i class="fas fa-user me-1 me-md-2"></i>
+                            <span class="d-none d-md-inline">Attendee Information</span>
+                            <span class="d-inline d-md-none">Attendee</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-2 p-md-3">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                    <strong class="small">Ticket Number:</strong>
+                                    <strong class="text-primary">{{ ticket.ticket_number }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Full Name</strong>
+                                    <div class="small">{{ ticket.name }}</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Contact</strong>
+                                    <div class="small">{{ ticket.contact }}</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Location</strong>
+                                    <div class="small">{{ ticket.location }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Information -->
+            <div class="col-12 col-md-6">
+                <div class="card ticket-card h-100">
+                    <div class="card-header p-2 p-md-3">
+                        <h5 class="h6 mb-0">
+                            <i class="fas fa-calendar me-1 me-md-2"></i>
+                            <span class="d-none d-md-inline">Event Information</span>
+                            <span class="d-inline d-md-none">Event</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-2 p-md-3">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Event Name</strong>
+                                    <div class="small">{{ ticket.event_name }}</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Event Date</strong>
+                                    <div class="small">{{ ticket.event_date }}</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Month/Year</strong>
+                                    <div class="small">{{ ticket.event_month }}/{{ ticket.event_year }}</div>
+                                </div>
+                            </div>
+                            {% if ticket.event_description %}
+                            <div class="col-12">
+                                <div class="mb-2">
+                                    <strong class="small text-muted d-block">Description</strong>
+                                    <div class="small">{{ ticket.event_description|truncatewords:20 }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="card mt-3">
+            <div class="card-header p-2 p-md-3">
+                <h5 class="h6 mb-0">
+                    <i class="fas fa-info-circle me-1 me-md-2"></i>
+                    System Information
+                </h5>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex justify-content-between">
+                            <strong class="small text-muted">Created:</strong>
+                            <span class="small">{{ ticket.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex justify-content-between">
+                            <strong class="small text-muted">Last Updated:</strong>
+                            <span class="small">{{ ticket.updated_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card mt-3">
+            <div class="card-body p-2 p-md-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2">
+                    <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-md-auto">
+                        <!-- Check In/Out Toggle -->
+                        <form method="post" action="{% url 'tickets:toggle_check_status' ticket.pk %}" class="d-flex flex-fill">
+                            {% csrf_token %}
+                            {% if ticket.is_checked %}
+                                <button type="submit" class="btn btn-warning btn-sm w-100">
+                                    <i class="fas fa-sign-out-alt me-1"></i> 
+                                    <span class="d-none d-sm-inline">Check Out</span>
+                                    <span class="d-inline d-sm-none">Out</span>
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                    <i class="fas fa-sign-in-alt me-1"></i> 
+                                    <span class="d-none d-sm-inline">Check In</span>
+                                    <span class="d-inline d-sm-none">In</span>
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <!-- Active/Inactive Toggle -->
+                        <form method="post" action="{% url 'tickets:toggle_active_status' ticket.pk %}" class="d-flex flex-fill">
+                            {% csrf_token %}
+                            {% if ticket.is_active %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fas fa-ban me-1"></i> 
+                                    <span class="d-none d-sm-inline">Deactivate</span>
+                                    <span class="d-inline d-sm-none">Deactivate</span>
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-success btn-sm w-100">
+                                    <i class="fas fa-check me-1"></i> 
+                                    <span class="d-none d-sm-inline">Activate</span>
+                                    <span class="d-inline d-sm-none">Activate</span>
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    <!-- Delete Button -->
+                    <button type="button" class="btn btn-danger btn-sm flex-fill flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fas fa-trash me-1"></i> 
+                        <span class="d-none d-sm-inline">Delete Ticket</span>
+                        <span class="d-inline d-sm-none">Delete</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header p-2 p-md-3">
+                <h5 class="h6 modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2 p-md-3">
+                <div class="text-center mb-3">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                    <p class="small mb-1">Are you sure you want to delete ticket <strong>{{ ticket.ticket_number }}</strong>?</p>
+                    <p class="text-danger small mb-0"><strong>This action cannot be undone.</strong></p>
+                </div>
+                <div class="alert alert-warning small p-2">
+                    <i class="fas fa-info-circle me-2"></i>
+                    All ticket data will be permanently deleted.
+                </div>
+            </div>
+            <div class="modal-footer p-2 p-md-3">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i> Cancel
+                </button>
+                <form method="post" action="{% url 'tickets:ticket_delete' ticket.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash me-1"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Mobile-first ticket detail enhancements */
+    .card-body {
+        padding: 1rem;
+    }
+    
+    @media (max-width: 576px) {
+        .card-body {
+            padding: 0.75rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .badge.fs-6 {
+            font-size: 0.8rem !important;
+            padding: 0.4rem 0.6rem !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 0.75rem;
+        }
+        
+        .modal-content {
+            margin: 1rem;
+        }
+    }
+    
+    /* Ensure consistent card heights */
+    .card.h-100 {
+        min-height: 200px;
+    }
+    
+    /* Better border styling for mobile */
+    .border-bottom {
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+    
+    /* Improved modal for mobile */
+    .modal-dialog-centered {
+        min-height: calc(100% - 1rem);
+    }
+    
+    .btn-close-sm {
+        padding: 0.5rem;
+        background-size: 0.8rem;
+    }
+    
+    /* Touch-friendly improvements */
+    .btn {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Better spacing for mobile forms */
+    form.d-flex {
+        min-width: 0;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhance mobile experience
+    if (window.innerWidth < 768) {
+        // Make cards slightly interactive on touch
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.style.transition = 'transform 0.2s ease';
+        });
+        
+        // Improve modal experience on mobile
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function() {
+                document.body.style.overflow = 'hidden';
+            });
+            
+            deleteModal.addEventListener('hidden.bs.modal', function() {
+                document.body.style.overflow = 'auto';
+            });
+        }
+    }
+    
+    // Add confirmation for status toggles
+    const toggleForms = document.querySelectorAll('form[action*="toggle"]');
+    toggleForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const action = this.action.includes('check') ? 'check-in status' : 'active status';
+            if (!confirm(`Are you sure you want to change the ${action} of this ticket?`)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

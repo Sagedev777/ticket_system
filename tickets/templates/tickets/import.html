@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Tickets - Google Money Platform UG{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="card">
+            <div class="card-header p-2 p-md-3">
+                <h4 class="h5 h-md-4 mb-0">
+                    <i class="fas fa-file-import me-1 me-md-2"></i>
+                    <span class="d-none d-md-inline">Import Tickets</span>
+                    <span class="d-inline d-md-none">Import</span>
+                </h4>
+            </div>
+            <div class="card-body p-2 p-md-3">
+                <!-- Instructions -->
+                <div class="alert alert-info mb-3 mb-md-4">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-info-circle me-2 mt-1 flex-shrink-0"></i>
+                        <div>
+                            <h5 class="h6 mb-2">
+                                <span class="d-none d-md-inline">Import Instructions</span>
+                                <span class="d-inline d-md-none">Instructions</span>
+                            </h5>
+                            <ul class="small mb-0 ps-3">
+                                <li>Supported: CSV, Excel (.xlsx, .xls)</li>
+                                <li>Required: Ticket Number, Name, Contact, Location, Event Name</li>
+                                <li>Ticket numbers must be unique</li>
+                                <li>Date format: YYYY-MM-DD</li>
+                                <li>Download templates for reference</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Templates -->
+                <div class="card mb-3 mb-md-4">
+                    <div class="card-header bg-light p-2 p-md-3">
+                        <h6 class="h6 mb-0">
+                            <i class="fas fa-download me-1 me-md-2"></i>
+                            Download Templates
+                        </h6>
+                    </div>
+                    <div class="card-body p-2 p-md-3">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <a href="{% url 'tickets:download_template' 'csv' %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-file-csv me-1 me-md-2"></i>
+                                    <span class="d-none d-md-inline">Download CSV Template</span>
+                                    <span class="d-inline d-md-none">CSV Template</span>
+                                </a>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <a href="{% url 'tickets:download_template' 'excel' %}" class="btn btn-outline-success btn-sm w-100">
+                                    <i class="fas fa-file-excel me-1 me-md-2"></i>
+                                    <span class="d-none d-md-inline">Download Excel Template</span>
+                                    <span class="d-inline d-md-none">Excel Template</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Import Form -->
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <!-- File Type Selection -->
+                        <div class="col-12 col-md-6">
+                            <div class="card border h-100">
+                                <div class="card-body p-2 p-md-3">
+                                    <label for="{{ form.file_type.id_for_label }}" class="form-label small fw-semibold mb-2">
+                                        File Type
+                                    </label>
+                                    <div class="border rounded p-2">
+                                        {% for choice in form.file_type %}
+                                            <div class="form-check mb-1">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label small" for="{{ choice.id_for_label }}">
+                                                    {{ choice.choice_label }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- File Upload & Options -->
+                        <div class="col-12 col-md-6">
+                            <div class="card border h-100">
+                                <div class="card-body p-2 p-md-3">
+                                    <div class="mb-3">
+                                        <label for="{{ form.file.id_for_label }}" class="form-label small fw-semibold">
+                                            {{ form.file.label }}
+                                        </label>
+                                        {{ form.file }}
+                                        {% if form.file.errors %}
+                                            <div class="text-danger small mt-1">
+                                                {% for error in form.file.errors %}
+                                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        <div class="form-text small">{{ form.file.help_text }}</div>
+                                    </div>
+
+                                    <div class="form-check">
+                                        {{ form.has_headers }}
+                                        <label class="form-check-label small" for="{{ form.has_headers.id_for_label }}">
+                                            {{ form.has_headers.label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="row mt-3 mt-md-4">
+                        <div class="col-12">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                                <a href="{% url 'tickets:ticket_list' %}" class="btn btn-outline-secondary btn-sm order-2 order-md-1 flex-fill flex-md-grow-0">
+                                    <i class="fas fa-arrow-left me-1"></i> 
+                                    <span class="d-none d-sm-inline">Back to List</span>
+                                    <span class="d-inline d-sm-none">Back</span>
+                                </a>
+                                <div class="d-flex gap-2 order-1 order-md-2">
+                                    <button type="reset" class="btn btn-outline-warning btn-sm flex-fill">
+                                        <i class="fas fa-redo me-1"></i> 
+                                        <span class="d-none d-sm-inline">Reset</span>
+                                    </button>
+                                    <button type="submit" class="btn btn-success btn-sm flex-fill">
+                                        <i class="fas fa-file-import me-1"></i> 
+                                        <span class="d-none d-sm-inline">Import Tickets</span>
+                                        <span class="d-inline d-sm-none">Import</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Sample Data Preview -->
+                <div class="card mt-3 mt-md-4">
+                    <div class="card-header bg-light p-2 p-md-3">
+                        <h6 class="h6 mb-0">
+                            <i class="fas fa-table me-1 me-md-2"></i>
+                            Expected Data Format
+                        </h6>
+                    </div>
+                    <div class="card-body p-2 p-md-3">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th class="small">ticket_number</th>
+                                        <th class="small d-none d-sm-table-cell">name</th>
+                                        <th class="small d-none d-md-table-cell">contact</th>
+                                        <th class="small d-none d-lg-table-cell">location</th>
+                                        <th class="small">event_name</th>
+                                        <th class="small d-none d-xl-table-cell">event_description</th>
+                                        <th class="small d-none d-md-table-cell">event_date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="small">TICKET001</td>
+                                        <td class="small d-none d-sm-table-cell">John Doe</td>
+                                        <td class="small d-none d-md-table-cell">0755123456</td>
+                                        <td class="small d-none d-lg-table-cell">Kampala</td>
+                                        <td class="small">Google Event</td>
+                                        <td class="small d-none d-xl-table-cell">Monthly event</td>
+                                        <td class="small d-none d-md-table-cell">2024-12-25</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="small">TICKET002</td>
+                                        <td class="small d-none d-sm-table-cell">Jane Smith</td>
+                                        <td class="small d-none d-md-table-cell">0755987654</td>
+                                        <td class="small d-none d-lg-table-cell">Entebbe</td>
+                                        <td class="small">Annual Summit</td>
+                                        <td class="small d-none d-xl-table-cell">Yearly meeting</td>
+                                        <td class="small d-none d-md-table-cell">2024-11-30</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-mobile-alt me-1 d-md-none"></i>
+                                <span class="d-md-none">Swipe to see more columns</span>
+                                <span class="d-none d-md-inline">Scroll horizontally to see all columns</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Quick Tips -->
+                <div class="card mt-3 d-md-none">
+                    <div class="card-header bg-warning p-2">
+                        <h6 class="h6 mb-0">
+                            <i class="fas fa-lightbulb me-2"></i>Quick Tips
+                        </h6>
+                    </div>
+                    <div class="card-body p-2">
+                        <ul class="small mb-0">
+                            <li>Use templates for correct format</li>
+                            <li>Ensure ticket numbers are unique</li>
+                            <li>Check date format (YYYY-MM-DD)</li>
+                            <li>Required fields must be filled</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Mobile-first import page enhancements */
+    .card-body {
+        padding: 1rem;
+    }
+    
+    @media (max-width: 576px) {
+        .card-body {
+            padding: 0.75rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            font-size: 16px; /* Prevent zoom on iOS */
+        }
+        
+        .table th, .table td {
+            padding: 0.4rem 0.3rem;
+            font-size: 0.75rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 0.75rem;
+        }
+        
+        .alert ul {
+            padding-left: 1rem;
+        }
+    }
+    
+    /* Better card styling for forms */
+    .card.border {
+        border: 1px solid #dee2e6 !important;
+    }
+    
+    .card.border .card-body {
+        padding: 1rem;
+    }
+    
+    /* Improved file input styling */
+    input[type="file"] {
+        font-size: 0.9rem;
+    }
+    
+    /* Touch-friendly improvements */
+    .form-check {
+        min-height: 1.5rem;
+        padding-left: 2rem;
+    }
+    
+    .form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-left: -2rem;
+    }
+    
+    /* Better table responsiveness */
+    .table-responsive {
+        border-radius: 0.375rem;
+    }
+    
+    /* Mobile-specific optimizations */
+    @media (max-width: 576px) {
+        .card.border .card-body {
+            padding: 0.75rem;
+        }
+        
+        .form-check-label {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhance file input for mobile
+    const fileInput = document.querySelector('input[type="file"]');
+    if (fileInput && window.innerWidth < 768) {
+        fileInput.classList.add('form-control');
+    }
+    
+    // Show file name when selected
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            const fileName = this.files[0]?.name || 'No file chosen';
+            const fileDisplay = document.createElement('small');
+            fileDisplay.className = 'form-text text-success mt-1';
+            fileDisplay.innerHTML = `<i class="fas fa-check me-1"></i>Selected: ${fileName}`;
+            
+            // Remove existing file display
+            const existingDisplay = this.parentNode.querySelector('.form-text.text-success');
+            if (existingDisplay) {
+                existingDisplay.remove();
+            }
+            
+            this.parentNode.appendChild(fileDisplay);
+        });
+    }
+    
+    // Add swipe indicator for mobile tables
+    if (window.innerWidth < 768) {
+        const tables = document.querySelectorAll('.table-responsive');
+        tables.forEach(table => {
+            if (table.scrollWidth > table.clientWidth) {
+                table.style.borderBottom = '2px dashed #6c757d';
+            }
+        });
+    }
+    
+    // Form validation enhancement
+    const importForm = document.querySelector('form');
+    if (importForm) {
+        importForm.addEventListener('submit', function(e) {
+            const fileInput = this.querySelector('input[type="file"]');
+            if (fileInput && !fileInput.files.length) {
+                e.preventDefault();
+                alert('Please select a file to import.');
+                fileInput.focus();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

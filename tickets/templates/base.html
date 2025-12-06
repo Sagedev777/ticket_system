@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Google Money Platform UG - Ticket Management{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --google-blue: #4285F4;
+            --google-red: #EA4335;
+            --google-yellow: #FBBC05;
+            --google-green: #34A853;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--google-blue) !important;
+            font-size: 1.1rem;
+        }
+        
+        .google-blue { color: var(--google-blue); }
+        .google-red { color: var(--google-red); }
+        .google-yellow { color: var(--google-yellow); }
+        .google-green { color: var(--google-green); }
+        .bg-google-blue { background-color: var(--google-blue); }
+        
+        .ticket-card { border-left: 4px solid var(--google-blue); }
+        .checked-in { border-left: 4px solid var(--google-green) !important; }
+        .inactive { opacity: 0.7; background-color: #f8f9fa; }
+        
+        .stats-card { 
+            transition: transform 0.2s; 
+            height: 100%;
+        }
+        .stats-card:hover { transform: translateY(-2px); }
+        
+        /* Mobile-first responsive adjustments */
+        @media (max-width: 576px) {
+            .container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .navbar-brand {
+                font-size: 1rem;
+            }
+            
+            .btn-group-sm > .btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.775rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.875rem;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
+            
+            h1 { font-size: 1.75rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.25rem; }
+            h4 { font-size: 1.1rem; }
+            h5 { font-size: 1rem; }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-nav .nav-link {
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .dropdown-menu {
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.875rem;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1400px;
+            }
+        }
+        
+        /* Improved mobile navigation */
+        .navbar-toggler {
+            border: none;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
+        
+        /* Better spacing for mobile */
+        .mobile-spacing {
+            margin-bottom: 1rem;
+        }
+        
+        /* Responsive table improvements */
+        .table th, .table td {
+            padding: 0.75rem 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .table th, .table td {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Improved button groups for mobile */
+        .btn-group-responsive {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+        
+        .btn-group-responsive .btn {
+            flex: 1;
+            min-width: auto;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        /* Better form controls on mobile */
+        .form-control, .form-select {
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 576px) {
+            .form-control, .form-select {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+        
+        /* Improved card layouts */
+        .card {
+            margin-bottom: 1rem;
+        }
+        
+        /* Better footer for mobile */
+        footer {
+            font-size: 0.875rem;
+        }
+        
+        /* Print styles */
+        @media print {
+            .navbar, .footer, .no-print {
+                display: none !important;
+            }
+            
+            .container {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'tickets:dashboard' %}">
+                <i class="fab fa-google me-2"></i>
+                <span class="d-none d-sm-inline">Google Money Platform UG</span>
+                <span class="d-inline d-sm-none">GMP UG</span>
+            </a>
+            
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Navigation Items -->
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tickets:dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-1"></i> 
+                            <span class="d-none d-md-inline">Dashboard</span>
+                            <span class="d-inline d-md-none">Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tickets:ticket_list' %}">
+                            <i class="fas fa-ticket-alt me-1"></i> 
+                            <span class="d-none d-md-inline">Tickets</span>
+                            <span class="d-inline d-md-none">Tickets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tickets:checkin_stats' %}">
+                            <i class="fas fa-chart-bar me-1"></i> 
+                            <span class="d-none d-md-inline">Statistics</span>
+                            <span class="d-inline d-md-none">Stats</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown d-lg-none">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog me-1"></i> More
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'tickets:import_tickets' %}">
+                                <i class="fas fa-file-import me-2"></i> Import
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'tickets:print_ticket_list' %}">
+                                <i class="fas fa-print me-2"></i> Print
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- User Menu -->
+                <div class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i> 
+                                <span class="d-none d-md-inline">{{ user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><span class="dropdown-item-text small">
+                                    <i class="fas fa-user me-2"></i>{{ user.get_full_name|default:user.username }}
+                                </span></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin/">
+                                    <i class="fas fa-cog me-2"></i>Admin Panel
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i> 
+                            <span class="d-none d-md-inline">Login</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid mt-3">
+        <!-- Messages -->
+        {% if messages %}
+            <div class="row">
+                <div class="col-12">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="fas 
+                                    {% if message.tags == 'success' %}fa-check-circle
+                                    {% elif message.tags == 'error' or message.tags == 'danger' %}fa-exclamation-circle
+                                    {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                                    {% else %}fa-info-circle{% endif %} 
+                                    me-2"></i>
+                                <span class="flex-grow-1">{{ message }}</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-1">
+                &copy; 2024 Google Money Platform Uganda. All rights reserved.
+            </p>
+            <small class="text-muted">Ticket Management System</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Responsive JavaScript enhancements -->
+    <script>
+        // Auto-close mobile menu when clicking on a link
+        document.addEventListener('DOMContentLoaded', function() {
+            const navbarCollapse = document.getElementById('navbarMain');
+            const navLinks = navbarCollapse.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 992) { // LG breakpoint
+                        const bsCollapse = new bootstrap.Collapse(navbarCollapse);
+                        bsCollapse.hide();
+                    }
+                });
+            });
+            
+            // Improve touch experience on mobile
+            if ('ontouchstart' in window) {
+                document.body.classList.add('touch-device');
+            }
+            
+            // Handle responsive table scrolling
+            const tables = document.querySelectorAll('.table-responsive');
+            tables.forEach(table => {
+                if (table.scrollWidth > table.clientWidth) {
+                    table.classList.add('scroll-shadow');
+                }
+            });
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // You can add responsive resize handlers here if needed
+        });
+    </script>
+    
+    {% block extra_scripts %}
+    {% endblock %}
+</body>
+</html>
